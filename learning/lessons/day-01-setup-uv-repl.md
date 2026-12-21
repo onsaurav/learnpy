@@ -1,220 +1,404 @@
-# Day 01 — Project Setup, uv, Virtual Environments & REPL Inspection
+# Day 01: Project Setup, uv, Virtual Environments & the REPL
 
-**Phase:** 1 · **Time:** 45–60 min
-**Mental model:** every project is an isolated interpreter + its own `site-packages`, described
-by `pyproject.toml` and pinned by `uv.lock`. The REPL is your documentation browser.
+**Time:** 45–75 min (it's fine to split this into two sittings: Part A and Part B)
+
+**Today you will:**
+- Install the tool `uv` and use it to create a proper Python project in this folder.
+- Learn what a "virtual environment" is and why every project has its own.
+- Use the Python REPL (the interactive prompt) to discover things yourself, without Google.
+
+> If anything fails, stop and tell your AI tutor: **"I'm stuck at step X"** plus the error text.
 
 ---
 
-## 1. Warm-up recall (baseline — no lookup, 5 min)
-First day, so this is a baseline check of what you already know. Answer in your head, then expand.
-
-1. What does `[1, 2, 3][::-1]` return?
-2. What's the difference between `"a,b".split(",")` and `"a,b".partition(",")`?
-3. What is printed by `print(type(None))`?
-4. Which is falsy: `"0"`, `0`, `[0]`, `{}`?
+## Warm-up (2 min, just think, no pressure)
+1. What do you think `"hello"[0]` gives?
+2. What do you think `len([1, 2, 3])` gives?
 
 <details><summary>Answers</summary>
 
-1. `[3, 2, 1]`
-2. `['a', 'b']` (list, all splits) vs `('a', ',', 'b')` (3-tuple, first separator only, always 3 parts)
-3. `<class 'NoneType'>`
-4. `0` and `{}`. `"0"` is a non-empty string, and `[0]` is a non-empty list.
+1. `'h'`. Strings are sequences, and the first position is 0.
+2. `3`.
 </details>
 
 ---
 
-## 2. Theory
+# PART A: Set up the project (step by step)
 
-### 2.1 What a virtual environment actually is
-- A venv is a **directory** (`.venv/`) containing:
-  - `Scripts/python.exe` (Windows) or `bin/python` (POSIX). This is a lightweight launcher pointing to a
-    *base* interpreter.
-  - `Lib/site-packages/`, where installed packages go.
-  - `pyvenv.cfg`, which records the base interpreter path and version.
-- Inside a venv, `sys.prefix` points to the venv and `sys.base_prefix` points to the base install.
-  If they are equal, you are **not** in a venv.
-- "Activating" only changes `PATH` (and the prompt) for the current shell. With `uv run` you don't
-  need to activate at all.
+## Level 1: Beginner: what and why
 
-### 2.2 uv: one tool for Python versions, envs, deps, and running
-| Command | What it does |
+### Three words you need today
+| Word | Meaning in plain language |
 |---|---|
-| `uv python list` / `uv python install 3.13` | List / install managed Python versions |
-| `uv init` | Create `pyproject.toml`, `.python-version`, `main.py`, `README.md` in the current dir (`uv init name` creates a new dir) |
-| `uv add httpx` | Add a runtime dependency → updates `pyproject.toml` + `uv.lock` + installs into `.venv` |
-| `uv add --dev pytest ruff` | Add to the `dev` dependency group |
-| `uv remove httpx` | Remove a dependency |
-| `uv sync` | Make `.venv` exactly match the lockfile (create it if missing) |
-| `uv run <cmd>` | Sync if needed, then run `<cmd>` inside the project env: `uv run python app.py`, `uv run pytest` |
-| `uv tree` | Show the dependency tree |
-| `uv lock --upgrade` | Re-resolve to latest allowed versions |
-| `uvx ruff check` | Run a tool in a throwaway env, without adding it to the project |
+| **Interpreter** | The program that runs Python code (`python.exe`). You can have several versions installed. |
+| **Package** | Code someone else wrote that you install and import, for example `rich` or `httpx`. |
+| **Virtual environment (venv)** | A private folder (`.venv`) per project, holding its own Python and its own installed packages. Projects can't break each other. |
 
-### 2.3 `pyproject.toml` anatomy (what `uv init` + `uv add` produce)
-```toml
-[project]
-name = "learnpy"
-version = "0.1.0"
-requires-python = ">=3.13"
-dependencies = ["httpx>=0.28"]
+### The problem `uv` solves
+On its own, Python is just one program: `python.exe`. A real project also needs:
+1. **A Python version**, e.g. 3.13.
+2. **Extra packages**: code other people wrote, e.g. `rich` for colored output.
+3. **A private place per project** to keep those packages, so projects don't clash.
+4. **A record** of exactly which package versions the project uses, so it works the same anywhere.
 
-[dependency-groups]
-dev = ["pytest>=8", "ruff>=0.8"]
+Without uv you'd need several separate tools for these. **uv is one program that does all four.**
+You install uv **once** for the whole computer. Packages are never installed globally: they go
+into each project's own `.venv` folder (`uv add` does that for you).
+
+### What your computer will look like after setup
 ```
-- `[project]` is the standard (PEP 621) metadata table. `dependencies` = runtime deps.
-- `[dependency-groups]` holds dev/test-only deps that are never published.
-- Tool configuration lives here too (`[tool.ruff]`, `[tool.mypy]`, `[tool.pytest.ini_options]`).
-- **`uv.lock`**: exact resolved versions plus hashes. Commit it. **`.venv/`**: never commit it.
+uv.exe                               ← the uv tool. Installed ONCE (Step 1). Works from any folder.
 
-### 2.4 Running code: script vs module
-- `python app.py` runs a file, and its directory goes onto `sys.path[0]`.
-- `python -m package.module` runs a module by import name, and the **current dir** goes on `sys.path`.
-  This is how you run tools (`python -m pytest`, `python -m http.server`, `python -m pydoc str.split`)
-  and how you'll run multi-module apps later (Day 15).
-- `python -c "..."` runs a one-liner.
+Python 3.11  (AppData\...\Python311) ← your old Python. Untouched. Ignore it.
+Python 3.13  (uv's own folder)       ← downloaded by uv in Step 2. `uv python dir` shows where.
 
-### 2.5 The REPL as documentation (Python 3.13 REPL)
-| Tool | Use |
+d:\workspace\practice\Python\learnpy\
+    .venv\          ← THIS project's private Python + packages (created in Step 5)
+    pyproject.toml  ← list of packages this project needs
+    uv.lock         ← exact versions of those packages
+```
+
+### Your machine right now (status only, nothing to do here)
+- Python **3.11** is installed globally. Leave it. Don't uninstall it.
+- `uv` is **not installed yet**. Step 1 installs it.
+- git and VS Code are installed.
+
+---
+
+### Step 1: Install uv
+Open **PowerShell** (a new terminal) and run:
+```powershell
+powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
+```
+- `irm` downloads uv's official install script from astral.sh. `iex` runs it.
+- `-ExecutionPolicy ByPass` allows the script to run just this once. No permanent change.
+- It installs `uv.exe` into `C:\Users\onsau\.local\bin` and adds that folder to PATH.
+- (`winget install --id=astral-sh.uv -e` also works, but `winget` is not available on this PC.)
+
+Then **close the terminal and open a new one**. A terminal reads the list of available
+commands only when it opens, so the old one doesn't know `uv` exists yet.
+
+✅ **Check:** run `uv --version` → you should see something like `uv 0.x.y`.
+
+<details><summary>If `uv --version` still says "not recognized"</summary>
+
+Run it with the full path: `C:\Users\onsau\.local\bin\uv.exe --version`.
+If that works, PATH wasn't refreshed: sign out of Windows and back in (or restart VS Code fully).
+</details>
+
+### Step 2: Install a modern Python through uv
+```powershell
+uv python install 3.13
+```
+✅ **Check:** `uv python list --only-installed` shows a `cpython-3.13...` line.
+(Your global 3.11 may also appear. That's fine.)
+
+### Step 3: Go to your project folder
+```powershell
+cd d:\workspace\practice\Python\learnpy
+```
+
+### Step 4: Turn this folder into a uv project
+```powershell
+uv init --python 3.13
+```
+✅ **Check:** new files appear in the folder:
+| File | What it is |
 |---|---|
-| `type(x)` | Exact class of an object |
-| `isinstance(x, (int, float))` | Type check that respects inheritance |
-| `dir(x)` | All attribute names (including dunders) |
-| `help(x)` / `help(str.split)` | Full docstring and signatures. Press `q` to quit the pager |
-| `vars(obj)` | An object's `__dict__` (instance attributes) |
-| `id(x)` | Identity of the object |
-| `x.__doc__` | Docstring only |
-| `_` | Result of the last expression (REPL only) |
-| `import inspect; inspect.signature(f)` | Just the signature |
+| `pyproject.toml` | The project's description: name, Python version, list of packages. |
+| `.python-version` | Tells uv which Python version this project uses (`3.13`). |
+| `main.py` | A sample "hello" script. |
+| `README.md` | Project readme. |
+| `.gitignore` | Tells git which files to ignore. (uv may also create a git repo for you.) |
 
-3.13 REPL keys: **F1** help browser, **F2** history without prompts, **F3** paste mode,
-multi-line editing with arrow keys, `exit` / `quit` work without parentheses.
+> Your old `app.py` stays. You can delete it later or keep it as a scratch file.
 
-Reading a method signature in `help()`:
-`split(self, /, sep=None, maxsplit=-1)`: parameters before `/` are **positional-only**, and
-parameters after `*` are **keyword-only**. You'll write signatures like this on Day 07.
+> **This workspace actually uses the "package" layout** (`uv init --package`): instead of `main.py`
+> you have `src\learnpy\__init__.py` with a `main()` function, plus `[project.scripts]` and
+> `[build-system]` in `pyproject.toml`. That's the professional layout; you'll study it on Day 15.
 
-Hiding the dunders: `[n for n in dir(str) if not n.startswith("_")]`
+### Step 5: Run your first script with uv
+```powershell
+uv run learnpy          # package layout (this workspace)
+# uv run main.py        # flat layout (plain `uv init`)
+```
+✅ **Check:** it prints something like `Hello from learnpy!`.
+Also look: a **`.venv` folder** has appeared. uv created the virtual environment
+automatically on first run.
 
-### 2.6 PEP 8 naming (just enough to be consistent from now on)
-`snake_case` for functions, variables, modules · `PascalCase` for classes · `UPPER_SNAKE` for
-constants · `_leading_underscore` for internal names · 4-space indent · `ruff format` decides the rest.
+### Step 6: Add packages
+One normal package (used by your code), and three "dev" tools (used only while developing):
+```powershell
+uv add rich
+uv add --dev pytest ruff mypy
+```
+✅ **Check:** open `pyproject.toml`. You should now see `rich` under `dependencies`, and
+`pytest`, `ruff`, `mypy` under `[dependency-groups]` → `dev`.
+A new file **`uv.lock`** also appeared. It records the *exact* version of every package.
+
+### Step 7: See what got installed
+```powershell
+uv tree
+```
+✅ **Check:** you see `rich`, and under it the packages `rich` itself needs (e.g. `pygments`).
+
+### Step 8: Tell VS Code to use this project's Python
+1. Open the folder in VS Code.
+2. Press `Ctrl+Shift+P` → type **Python: Select Interpreter** → choose the one showing `.venv`
+   (path ends in `.venv\Scripts\python.exe`).
+3. Turn on strict type checking: `Ctrl+Shift+P` → **Preferences: Open Workspace Settings (JSON)** →
+   add `"python.analysis.typeCheckingMode": "strict"`.
+
+✅ **Check:** the bottom-right status bar of VS Code shows Python 3.13 and `.venv`.
+
+(If you use PyCharm instead: *Settings → Project → Python Interpreter → Add → Existing → `.venv\Scripts\python.exe`*.)
+
+### Step 9: Make sure git ignores the right things
+If `.gitignore` doesn't exist (uv only creates it when it also creates the git repo), create it
+in the project root. Make sure it contains at least:
+```
+.venv/
+__pycache__/
+.idea/
+.ruff_cache/
+.mypy_cache/
+.pytest_cache/
+```
+
+🎉 **Part A done.** Take a break if you want.
 
 ---
 
-## 3. Pitfalls & gotchas
-- **Windows Store `python` alias:** typing `python` can open the Microsoft Store. Disable it under
-  *Settings → Apps → Advanced app settings → App execution aliases*, or just always use `uv run`.
-- **PowerShell activation blocked:** `.venv\Scripts\Activate.ps1` may need
-  `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`. With `uv run` you can skip activation.
-- **`pip install` into the global interpreter:** never do this. Always use `uv add` (or `uv pip` inside a venv).
-- **IDE using the wrong interpreter:** in VS Code run *Python: Select Interpreter* and pick `.venv`.
-  In PyCharm use *Settings → Python Interpreter*. Wrong interpreter → red squiggles and "module not found".
-- **Editing `pyproject.toml` deps by hand and forgetting `uv sync`:** with `uv run` this syncs automatically,
-  but a bare `python` won't.
-- **`.python-version`** pins which Python uv uses for this project. It's separate from `requires-python`,
-  which is the constraint for anyone installing the package.
+## Level 2: Intermediate: the uv commands you'll use daily
+
+| I want to… | Command |
+|---|---|
+| Run a script | `uv run path/to/script.py` |
+| Open the Python prompt (REPL) | `uv run python` |
+| Add a package | `uv add <name>` |
+| Add a dev-only tool | `uv add --dev <name>` |
+| Remove a package | `uv remove <name>` |
+| Rebuild `.venv` exactly from the lock file (e.g. after cloning) | `uv sync` |
+| Run a tool (like ruff) | `uv run ruff check .` |
+| Run a tool **without** adding it to the project | `uvx ruff check .` |
+
+**Which files to commit to git?**
+- ✅ Commit: `pyproject.toml`, `uv.lock`, `.python-version`, your code.
+- ❌ Never commit: `.venv/` (it's rebuilt anytime with `uv sync`).
+
+**Do I need to "activate" the venv?** No, not if you use `uv run`. Activation
+(`.venv\Scripts\Activate.ps1`) only changes the current terminal so that typing `python` means
+the venv's Python. `uv run` does that for you every time.
 
 ---
 
-## 4. Must-memorize
-`uv init` · `uv add` / `uv add --dev` · `uv remove` · `uv sync` · `uv run` · `uvx` · `uv python install`
-`type` · `isinstance` · `dir` · `help` · `vars` · `id` · `sys.prefix` vs `sys.base_prefix` · `sys.path`
-`python -m module` · positional-only `/` and keyword-only `*` in signatures
+# PART B: The REPL, your built-in documentation
+
+## Level 1: Beginner: open it and play
+
+### Step 1: Open the REPL
+```powershell
+uv run python
+```
+✅ You see `>>>`. That's the prompt. Type Python and press Enter to see the result immediately.
+
+### Step 2: Try these one by one (type them, don't paste)
+| Type this | You should see |
+|---|---|
+| `2 + 3` | `5` |
+| `type(5)` | `<class 'int'>` |
+| `type("hi")` | `<class 'str'>` |
+| `type([1, 2])` | `<class 'list'>` |
+| `"hello".upper()` | `'HELLO'` |
+| `_` | `'HELLO'` (`_` = the last result, REPL only) |
+
+### Step 3: The three discovery tools
+| Tool | Question it answers |
+|---|---|
+| `type(x)` | "What kind of thing is x?" |
+| `dir(x)` | "What can I do with x?" (lists all its attributes and methods) |
+| `help(x)` | "How do I use it?" (full documentation) |
+
+Try:
+1. `dir("hello")`. You'll see a long list. Names like `__add__` (double underscores, called "dunder")
+   are internal. Ignore them for now. Look for the normal names: `upper`, `split`, `strip`…
+2. `help(str.split)`. Read it. Press **`q`** to leave the help screen.
+3. `help(str)`. A long page. Scroll with the arrow keys or space, then press `q`.
+
+### Step 4: Leave the REPL
+Type `exit` and press Enter (or press `Ctrl+Z` then Enter on Windows).
+
+> 🧠 **The 5-minute rule:** from today, when you forget a method, open the REPL and use
+> `dir()` / `help()` for 5 minutes **before** asking Google or AI.
 
 ---
 
-## 5. REPL explorations (use ONLY `dir`, `help`, and experiments)
-Open with `uv run python` once your project exists.
+## Level 2: Intermediate: get more out of the REPL
 
-1. How many **public** (non-underscore) methods does `str` have? `list`? `dict`?
-2. `str` has three "is it a number?" methods. Find them. Which return `True` for `"²"`? For `"½"`?
-3. What does `"  a   b  ".split()` return vs `"  a   b  ".split(" ")`? Why?
-4. What does `"www.wow.com".lstrip("w.")` return? Which method does what you probably *wanted*?
-5. What does `list.sort()` return? What does `help(sorted)` say it returns?
-6. What does `dict.setdefault` return when the key already exists?
-7. What happens with `[1, 2, 3].insert(100, "x")`? With `.pop()` on an empty list?
-8. In which order does `dict.popitem()` remove items?
-9. What is `type(help)`? What is `type(len)`? Why are they different?
-10. Inside your project env, print `sys.prefix` and `sys.base_prefix`. Then run `python -c` with the
-    same check using your *global* Python (if you have one). Compare.
+- **Hide the dunder names** when exploring:
+  `[name for name in dir(str) if not name.startswith("_")]`.
+  (This is a "list comprehension". You'll learn it properly on Day 06. For now just use it as a tool.)
+- **Python 3.13 REPL keys:** `F1` = help browser, `F2` = history, `F3` = paste mode.
+  Arrow keys let you edit multi-line code.
+- **Check a type with `isinstance`:** `isinstance(5, int)` → `True`. Better than comparing `type()`
+  because it also accepts subclasses.
+- **`help()` on a module:** `import math` then `help(math)` or `dir(math)`.
+
+### Reading a signature
+`help(str.split)` shows: `split(self, /, sep=None, maxsplit=-1)`
+- `sep=None` means `sep` has a default value, so it's optional.
+- The `/` means everything **before** it must be passed by position, not by name.
+- A `*` (in other functions) means everything **after** it must be passed **by name**.
+  Example: `sorted(iterable, /, *, key=None, reverse=False)` → you must write `reverse=True`.
+
+---
+
+## Level 3: Advanced: what a venv really is
+
+Open `.venv` in the file explorer:
+- `.venv\Scripts\python.exe` is the venv's Python (a small launcher pointing at the real 3.13 install).
+- `.venv\Lib\site-packages\` is where `rich`, `pytest`, etc. were installed. Look inside.
+- `.venv\pyvenv.cfg` is a text file recording which base Python it uses. Open it.
+
+From inside Python, you can tell whether you're in a venv with the `sys` module:
+- `sys.prefix` is where the *current* environment lives.
+- `sys.base_prefix` is where the *base* Python install lives.
+- In a venv they are **different**. In a global Python they are **the same**.
+- `sys.executable` is the exact `python.exe` path running right now.
+- `sys.version` is the Python version string.
+
+### Running code: file vs module
+| Command | Meaning |
+|---|---|
+| `uv run python app.py` | Run a file. |
+| `uv run python -m pytest` | Run an installed **module** by its import name. |
+| `uv run python -m pydoc str.split` | Print the docs for something, straight in the terminal. |
+| `uv run python -c "print(1+1)"` | Run a one-line program. |
+
+---
+
+## Level 4: Expert: professional notes
+- `requires-python = ">=3.13"` in `pyproject.toml` is a **promise to users** (which Pythons your
+  project supports). `.python-version` is **your local choice** of which one to run. They are different things.
+- `uv.lock` is cross-platform and contains hashes. It makes installs reproducible on any machine
+  and in CI. That's why it's committed.
+- `[dependency-groups]` (dev tools) are never published with your package. `[project] dependencies` are.
+- `uv run` checks that `.venv` matches the lock file before running, and fixes it if it doesn't.
+  This is why "works on my machine" problems mostly disappear.
+- `sys.path` is the list of folders Python searches on `import`. With `python file.py`, the file's folder
+  is first. With `python -m`, the current directory is first. This matters a lot on Day 15 (packages).
+
+---
+
+## Pitfalls
+- **Typing `python` opens the Microsoft Store**, or runs the global 3.11 → use `uv run python`.
+  You can also disable *Settings → Apps → Advanced app settings → App execution aliases → python*.
+- **"Activate.ps1 cannot be loaded"** → run `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` once
+  (or just don't activate, and use `uv run`).
+- **VS Code shows "Import 'rich' could not be resolved"** → the wrong interpreter is selected (Part A, Step 8).
+- **`pip install something`** → installs into the wrong Python. Always use `uv add`.
+- **`"www.wow.com".lstrip("w.")` gives `'ow.com'`** → `strip`/`lstrip`/`rstrip` remove a *set of
+  characters*, not a word. To remove a word at the start, use `removeprefix`.
+
+---
+
+## Cheat sheet (review this tomorrow morning)
+```
+uv python install 3.13      uv init        uv run file.py      uv run python
+uv add pkg                  uv add --dev pkg                    uv remove pkg
+uv sync                     uv tree        uvx tool
+
+type(x)   dir(x)   help(x)   isinstance(x, T)   q = quit help   exit = quit REPL
+sys.prefix != sys.base_prefix  → inside a venv
+signature:  before /  = positional only      after *  = keyword only
+commit: pyproject.toml, uv.lock, .python-version     ignore: .venv/
+```
+
+---
+
+## REPL explorations (answer using only `dir`, `help`, and trying things)
+1. Which `str` method turns `"hello world"` into `"Hello World"`?
+2. What does `"  a   b  ".split()` give? And `"  a   b  ".split(" ")`? Why are they different?
+3. What does `[3, 1, 2].sort()` show in the REPL? What about `sorted([3, 1, 2])`?
+4. What happens with `[].pop()`?
+5. `str` has three methods starting with `is` that check for numbers. Find them. Which ones say
+   `True` for `"²"`?
+6. Get the `sys` module and find the attribute that shows your Python version.
 
 <details><summary>Answers</summary>
 
-1. Depends on version; in 3.13 roughly: `str` ≈ 47, `list` = 11, `dict` = 11. The exact number matters less than having *seen* them.
-2. `isdecimal`, `isdigit`, `isnumeric`. `"²"`: `isdigit` and `isnumeric` are True, `isdecimal` is False. `"½"`: only `isnumeric` is True. For parsing input, `isdecimal` is the strict one.
-3. `['a', 'b']`: with no argument it splits on runs of whitespace and drops empty strings. `['', '', 'a', '', '', 'b', '', '']`: an explicit separator splits on every single occurrence.
-4. `'ow.com'`. `lstrip` takes a **set of characters**, not a prefix. Use `"www.wow.com".removeprefix("www.")` → `'wow.com'`.
-5. `None`. It sorts in place. `sorted()` returns a **new list** and works on any iterable.
-6. The existing value. It does not overwrite.
-7. Out-of-range `insert` silently appends at the end. `pop()` on empty → `IndexError: pop from empty list`.
-8. LIFO: the last inserted key/value pair. Dicts preserve insertion order.
-9. `help` is an instance of `_sitebuiltins._Helper` (a callable object added by `site`). `len` is a `builtin_function_or_method`. Not every callable is a function.
-10. In the venv they differ (`prefix` = `.venv`). In a global interpreter they are equal.
+1. `"hello world".title()`
+2. `['a', 'b']`: no argument means "split on any run of whitespace, drop the empty pieces".
+   `['', '', 'a', '', '', 'b', '', '']`: `" "` means "split at every single space".
+3. `.sort()` shows nothing, because it changes the list in place and returns `None`. `sorted()` returns a **new** list `[1, 2, 3]`.
+4. `IndexError: pop from empty list`. Read the error. It tells you exactly what went wrong.
+5. `isdecimal`, `isdigit`, `isnumeric`. For `"²"`: `isdigit` and `isnumeric` say `True`, `isdecimal` says `False`.
+6. `import sys` then `sys.version` (or `sys.version_info` for a structured form).
 </details>
 
 ---
 
-## 6. Drill — Set up your lab and build a type explorer
+## Drills (write every line yourself, no copy-paste)
 
-### Part A: project setup (15 min)
-In `d:\workspace\practice\Python\learnpy`:
-1. Install uv (`winget install astral-sh.uv`, or the official PowerShell installer). Verify with `uv --version`.
-2. Install Python 3.13 via uv.
-3. Turn this folder into a uv project (`uv init` in place). Decide what to do with the generated `main.py` and the existing `app.py`.
-4. Add `rich` as a runtime dependency and `pytest` + `ruff` + `mypy` as dev dependencies.
-5. Open `pyproject.toml` and `uv.lock` and read them. Find `rich`'s exact locked version and its own dependencies (hint: there's a uv command for the tree).
-6. Point your IDE to `.venv` and enable strict type checking (VS Code: `"python.analysis.typeCheckingMode": "strict"`).
-7. Create `.gitignore` with at least `.venv/`, `__pycache__/`, `.idea/` if you don't want to commit it. Run `git init` if you want version history (recommended).
+Create the folder `practice/day01/` and put your files there.
 
-### Part B: `practice/day01/explore.py` (25–35 min)
-Write a script, from a blank file, that inspects built-in types.
+### Drill 1: Beginner: `practice/day01/env_check.py`
+**Goal:** a script that tells you about the Python it's running on.
 
-**Requirements**
-- Define a function that takes a type (e.g. `str`) and returns a sorted list of its **public** method names.
-- For each of `str`, `list`, `dict`, `set`, `tuple`: print the type name and how many public methods it has.
-- Print the public methods that `list` and `tuple` **share**, and those that only `list` has.
-  (Think about why `tuple` lacks them.)
-- Print the **first line** of the docstring of every public `dict` method, formatted as
-  `name  →  first doc line`, with names left-aligned in a fixed-width column.
-- Run it with `uv run python practice/day01/explore.py`.
+Print three lines:
+```
+Python version: 3.13.x ...
+Executable: D:\workspace\practice\Python\learnpy\.venv\Scripts\python.exe
+Inside a virtual environment: True
+```
+Run it with `uv run practice/day01/env_check.py`.
+Then run it with your **global** Python: `python practice/day01/env_check.py`. The last line should say `False`.
 
-**Constraints**
-- No Google, no AI. Only `dir()`, `help()`, and tracebacks.
-- Use type hints on your function signature.
-- Use `if __name__ == "__main__":` for the entry point.
+<details><summary>Hint 1</summary>Everything you need lives in one built-in module. Its name has 3 letters. Re-read Level 3.</details>
+<details><summary>Hint 2</summary>`import sys` at the top. Then look at `dir(sys)` in the REPL for names containing "version", "executable", "prefix".</details>
+<details><summary>Hint 3</summary>"Inside a venv" is a comparison between two `sys` attributes. The comparison result is already `True`/`False`, so you can print it directly inside an f-string: `f"Label: {expression}"`.</details>
 
-**Sample output shape** (your numbers/text may differ):
+### Drill 2: Intermediate: `practice/day01/explore.py`
+**Goal:** list the public methods of built-in types.
+
+1. Write a function `public_methods(t: type) -> list[str]` that returns the **sorted** names
+   from `dir(t)` that don't start with `_`.
+2. For each of `str`, `list`, `dict`, `set`, `tuple`, print the type's name and its count:
 ```
 str     47 public methods
 list    11 public methods
-...
-Shared by list & tuple: count, index
-Only list: append, clear, copy, extend, insert, pop, remove, reverse, sort
-
-clear       →  Remove all items from the dict.
-copy        →  Return a shallow copy of the dict.
+dict    11 public methods
 ...
 ```
+3. Put the "main" code under `if __name__ == "__main__":`.
 
-**Acceptance criteria**
-- Runs with no errors via `uv run`.
-- `uvx ruff check practice/day01` → no errors.
-- Docstring lines with `None` docs don't crash the script.
+<details><summary>Hint 1</summary>Build the result with a `for` loop and an `if` (`.startswith("_")`) and `.append()`. Then use `sorted(...)`.</details>
+<details><summary>Hint 2</summary>A type's name is available as an attribute: try `str.__name__` in the REPL.</details>
+<details><summary>Hint 3</summary>To line up the columns, an f-string can pad: `f"{text:<8}"` pads `text` to 8 characters, left-aligned.</details>
+
+### Drill 3: Advanced: extend `explore.py`
+1. Print the methods that **both** `list` and `tuple` have, and those that **only** `list` has.
+   Think about *why* `tuple` lacks them.
+2. For every public `dict` method, print `name → first line of its documentation`, with names in an
+   aligned column. Some objects may have no docs (`None`). Your script must not crash on those.
+3. Run `uv run ruff check practice/day01`. Fix everything it reports.
+
+<details><summary>Hint 1</summary>Turn both lists into `set`s. Sets support `&` (in both) and `-` (in first but not second).</details>
+<details><summary>Hint 2</summary>To get an attribute by its string name: `getattr(dict, "get")`. Its docs are in `.__doc__`.</details>
+<details><summary>Hint 3</summary>`.__doc__` can be `None`, so check it before calling string methods. To get the first line, split on `"\n"` and take index `0`.</details>
+
+### Expert stretch goals (optional)
+1. Accept type names from the command line: `uv run practice/day01/explore.py str dict`.
+   Look up `sys.argv` and the `builtins` module. Print a friendly error for an unknown name.
+2. Show the dict table using `rich.table.Table`. Learn its API **only** with `help(rich.table.Table)`.
+3. Also print each method's signature using `inspect.signature(...)`. Some built-ins raise `ValueError`, so handle it.
 
 ---
 
-## 7. Stretch goals
-1. Accept type names from the command line (`uv run python practice/day01/explore.py str dict`), using `sys.argv`. Print a clear error for unknown names. (Hint: the `builtins` module and `getattr`.)
-2. Use `rich` to print the dict-method table as a real `rich.table.Table`. Learn its API **only** through `help(rich.table.Table)`.
-3. Also show each method's signature with `inspect.signature`. Note which builtins raise `ValueError` and handle that.
-
----
-
-## 8. Self-check (tick honestly before saying "done")
-- [ ] I can explain what's inside `.venv` and what "activation" actually changes.
-- [ ] I know the difference between `pyproject.toml` and `uv.lock`, and which ones get committed.
-- [ ] I can add/remove runtime and dev deps and run a script/tool with uv **without looking it up**.
-- [ ] I can find any method of a builtin type and read its signature in the REPL, including `/` and `*`.
-- [ ] I can tell if I'm inside a venv from Python code.
-- [ ] Part B runs and passes `ruff check`, written without copy-paste.
+## Self-check (tick honestly before saying "done")
+- [ ] uv is installed. `uv run main.py` works in this folder.
+- [ ] I can explain in one sentence what `.venv` is and why it exists.
+- [ ] I know which files to commit and which to ignore.
+- [ ] I can add a package and a dev tool with uv **without looking at this page**.
+- [ ] I can find a method with `dir()` and read how to use it with `help()`.
+- [ ] Drill 1 done. (Drills 2–3 are a bonus. It's okay to finish them tomorrow.)

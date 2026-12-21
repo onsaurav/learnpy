@@ -3,6 +3,9 @@
 Based on "60-Day Python Mastery Roadmap" PDF (original: `doc/Python-practice-guide.pdf`), revised to close stdlib/idiom gaps.
 Changes vs. the original are marked **[+]** (added) or **[~]** (moved/merged).
 
+**Every topic is taught beginner → intermediate → advanced → expert.** "Day N" = topic N, not a
+calendar day; split a topic across sittings whenever needed.
+
 Daily rhythm: 5 min warm-up recall → 15–20 min theory → 30–45 min drill from a blank file.
 Rules: 5-minute REPL rule · zero copy-paste · Pylance strict mode on.
 Weekly habit **[~]**: once a week, read 1 file of well-written open-source Python
