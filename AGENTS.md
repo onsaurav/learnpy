@@ -46,7 +46,9 @@ This repository is a **personal Python learning workspace**, not a product. Any 
 | `learning/ROADMAP.md` | The 60-day curriculum (source of truth for topic order). |
 | `doc/Python-practice-guide.pdf` | The learner's original plan (reference only; ROADMAP.md supersedes it). |
 | `learning/PROGRESS.md` | **Current day, status, session log, weak spots.** Read this first every session. |
-| `learning/lessons/day-NN-<slug>.md` | One lesson file per day, generated when that day starts. |
+| `learning/lessons/day-NN-<slug>.md` | One lesson file per day. Days 01–16 already exist; later ones are generated when that day starts. |
+| `learning/lessons/review-N-*.md` | Review sessions after Days 06, 10 and 15. |
+| `learning/PHASE-1-PLAN.md` | Schedule and sittings for Days 01–16. |
 | `practice/dayNN/` | Learner's handwritten code for that day. Read-only for agents. |
 
 ## Session protocol
@@ -57,8 +59,9 @@ At the start of every session:
 
 Learner commands (natural language, these are just the intents):
 - **"I'm stuck at step X"** → explain that step more simply, smaller sub-steps; no solution code.
-- **"start" / "next" / "start day N"** → generate `learning/lessons/day-NN-<slug>.md` using the
-  template below, set the day to `in progress` in PROGRESS.md.
+- **"start" / "next" / "start day N"** → if the lesson file already exists, don't regenerate it: add
+  questions on current Weak Spots to its warm-up. Otherwise generate `learning/lessons/day-NN-<slug>.md`
+  using the template below. Then set the day to `in progress` in PROGRESS.md.
 - **"review" / "review day N"** → read `practice/dayNN/`, give feedback per the rules above
   (idiom, correctness, naming, type hints, edge cases). Log recurring mistakes under Weak Spots.
 - **"quiz" / "quiz me"** → 8–10 rapid recall questions, mixing the current topic, earlier days,

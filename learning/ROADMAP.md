@@ -15,6 +15,8 @@ Weekly habit **[~]**: once a week, read 1 file of well-written open-source Pytho
 
 ## Phase 1 — Core Syntax, Data Structures & Idioms (Days 1–16)
 
+Time, levels and review sessions for Days 01–16: [PHASE-1-PLAN.md](PHASE-1-PLAN.md).
+
 | Day | Topic | Key content |
 |---|---|---|
 | 01 | Project setup, uv, venv, REPL inspection | `uv init/add/run/sync`, `pyproject.toml`, `uv.lock`, `.venv`, `dir/help/type/vars`, PEP 8 naming |
