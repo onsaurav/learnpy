@@ -49,6 +49,7 @@ This repository is a **personal Python learning workspace**, not a product. Any 
 | `learning/lessons/day-NN-<slug>.md` | One lesson file per day. Days 01–16 already exist; later ones are generated when that day starts. |
 | `learning/lessons/review-N-*.md` | Review sessions after Days 06, 10 and 15. |
 | `learning/PHASE-1-PLAN.md` | Schedule and sittings for Days 01–16. |
+| `learning/PHASE-1-PRACTICE.md` | Every Phase 1 drill file with its goal and a checkbox. Tick a drill when the learner finishes it ("done"/"review"). |
 | `practice/dayNN/` | Learner's handwritten code for that day. Read-only for agents. |
 
 ## Session protocol
