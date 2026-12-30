@@ -4,3 +4,14 @@ __pycache__/
 .ruff_cache/
 .mypy_cache/
 .pytest_cache/
+
+# Learning project outputs and secrets
+.env
+*.db
+*.sqlite3
+dist/
+.coverage
+htmlcov/
+practice/**/logs/*.log
+practice/**/logs/*.jsonl
+!practice/day54/logs/*.log

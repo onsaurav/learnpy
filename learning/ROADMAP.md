@@ -15,7 +15,7 @@ Weekly habit **[~]**: once a week, read 1 file of well-written open-source Pytho
 
 ## Phase 1 — Core Syntax, Data Structures & Idioms (Days 1–16)
 
-Time, levels and review sessions for Days 01–16: [PHASE-1-PLAN.md](PHASE-1-PLAN.md).
+Time, levels and review sessions: [PHASE-1-PLAN.md](PHASE-1-PLAN.md) · Drill files: [PHASE-1-PRACTICE.md](PHASE-1-PRACTICE.md) · Lessons: [lessons/](lessons/).
 
 | Day | Topic | Key content |
 |---|---|---|
@@ -38,6 +38,8 @@ Time, levels and review sessions for Days 01–16: [PHASE-1-PLAN.md](PHASE-1-PLA
 
 ## Phase 2 — OOP, Typing & Testing (Days 17–31)
 
+Time, levels and review sessions: [PHASE-2-PLAN.md](PHASE-2-PLAN.md) · Drill files: [PHASE-2-PRACTICE.md](PHASE-2-PRACTICE.md) · Lessons: [lessons/](lessons/).
+
 | Day | Topic | Key content |
 |---|---|---|
 | 17 | Classes, `self`, `@property`, **[+]** inheritance | class vs instance attrs, `_protected`, property setters, **[+]** `super()`, `@classmethod` (alt. constructors), `@staticmethod`, MRO basics |
@@ -49,6 +51,7 @@ Time, levels and review sessions for Days 01–16: [PHASE-1-PLAN.md](PHASE-1-PLA
 | 23 | Pydantic v2 | `BaseModel`, `Field`, validators, `model_validate_json`, `ValidationError` |
 | 24 | pytest basics | discovery, plain `assert`, `pytest.raises(match=)` |
 | 25 | pytest fixtures, parametrize, mocking | `@fixture`, `parametrize`, `tmp_path`, `monkeypatch`, `unittest.mock` |
+| R4 | **[+]** Review of 17–25 | recall quiz + build from a blank file ([lesson](lessons/review-4-days-17-25.md)) |
 | 26 | Logging & typed config | `logging.getLogger(__name__)`, handlers/formatters, `pydantic-settings` |
 | 27 | CLIs with Typer & Rich | commands, options, Rich tables/progress |
 | 28 | REST clients with httpx | `httpx.Client`, timeouts, `raise_for_status`, parse into Pydantic |
@@ -58,11 +61,14 @@ Time, levels and review sessions for Days 01–16: [PHASE-1-PLAN.md](PHASE-1-PLA
 
 ## Phase 3 — Concurrency, Async & Backend (Days 32–46)
 
+Time, levels and review sessions: [PHASE-3-PLAN.md](PHASE-3-PLAN.md) · Drill files: [PHASE-3-PRACTICE.md](PHASE-3-PRACTICE.md) · Lessons: [lessons/](lessons/).
+
 | Day | Topic |
 |---|---|
 | 32 | asyncio & the event loop — `async def`, `await`, `asyncio.run`, `gather` |
 | 33 | Structured concurrency — `TaskGroup`, `Semaphore`, `asyncio.timeout` |
 | 34 | asyncio vs threads vs processes — GIL, `to_thread`, `ThreadPoolExecutor`, `ProcessPoolExecutor` |
+| R5 | **[+]** Review of 26–34 — recall quiz + build from a blank file ([lesson](lessons/review-5-days-26-34.md)) |
 | 35 | FastAPI fundamentals — routes, models, `HTTPException`, `/docs` |
 | 36 | FastAPI dependency injection — `Depends`, `yield` dependencies |
 | 37 | SQLAlchemy 2.0 ORM — `DeclarativeBase`, `Mapped`, `mapped_column`, `select()` |
@@ -77,6 +83,8 @@ Time, levels and review sessions for Days 01–16: [PHASE-1-PLAN.md](PHASE-1-PLA
 | 46 | **Checkpoint**: capstone architecture & scaffold |
 
 ## Phase 4 — Capstone, Internals & Mastery (Days 47–60)
+
+Time, levels and review sessions: [PHASE-4-PLAN.md](PHASE-4-PLAN.md) · Drill files: [PHASE-4-PRACTICE.md](PHASE-4-PRACTICE.md) · Lessons: [lessons/](lessons/).
 
 | Day | Topic |
 |---|---|

@@ -14,6 +14,7 @@
 | 2026-12-27 | 02 | in progress | Day 02 lesson generated at learner's request. Day 01 is not done yet. |
 | 2026-12-27 | — | planning | Learner asked for all Phase 1 lessons up front. Days 03–16 and reviews R1–R3 written in `learning/lessons/`; schedule in `learning/PHASE-1-PLAN.md`. When a day starts, add Weak Spots to that lesson's warm-up. |
 | 2026-12-29 | 01 | solutions given | At learner's explicit request, tutor wrote `practice/day01/env_check.py` and `explore.py` (Drills 1–3) as reference solutions. Learner should rewrite Drill 1 from memory before Day 01 counts as done. |
+| 2026-12-30 | — | planning | At learner's request, all remaining lessons written: Days 17–60 + Reviews 4 (after 25) and 5 (after 34). Empty practice files created for them (`practice/day17`–`day60`, `review4`, `review5`, `uptime/`, `docs_api/`, `capstone/`). Schedules in `PHASE-2/3/4-PLAN.md`, drill checklists in `PHASE-2/3/4-PRACTICE.md`, links added to ROADMAP. Lessons stay in order: finish Day 02 first. |
 
 ## Learner notes
 - Treat as a Python beginner; forgets easily → repeat key ideas, small steps, "what you should see" checks.
